@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Management System - AI Powered Emergency Response</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .form-section {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            padding: 40px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result h2 {
+            color: #d32f2f;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .map-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .map-btn:hover {
+            background: #45a049;
+        }
+
+        .evacuation-plan {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .alert {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚨 Disaster Management System</h1>
+            <p>AI-Powered Emergency Response & Evacuation Planning</p>
+        </div>
+
+        <div class="form-section">
+            <form id="disasterForm">
+                <div class="form-group">
+                    <label for="userInput">Describe the Emergency Situation</label>
+                    <textarea 
+                        id="userInput" 
+                        name="userInput" 
+                        placeholder="Example: Heavy flooding in Kandivali Lokhandwala, Mumbai. Water level rising rapidly."
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="btn">🔍 Analyze Disaster & Generate Plan</button>
+            </form>
+
+            <div class="loader" id="loader">
+                <div class="spinner"></div>
+                <p>Analyzing disaster situation...<br>Generating evacuation plan...</p>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h2>📋 Emergency Response Plan</h2>
+
+            <div class="alert">
+                <strong>⚠️ Emergency Map Generated!</strong><br>
+                Click the button below to view the interactive map with all infrastructure.
+            </div>
+
+            <a href="#" id="mapButton" class="map-btn" target="_blank">
+                🗺️ Open Interactive Emergency Map
+            </a>
+
+            <div class="evacuation-plan" id="evacuationPlan"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('disasterForm');
+        const loader = document.getElementById('loader');
+        const result = document.getElementById('result');
+        const mapButton = document.getElementById('mapButton');
+        const evacuationPlan = document.getElementById('evacuationPlan');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const userInput = document.getElementById('userInput').value;
+
+            // Show loader
+            loader.classList.add('active');
+            result.classList.remove('active');
+
+            try {
+                // Call your API
+                const response = await fetch('/interpret', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_text: userInput
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('API request failed');
+                }
+
+                const data = await response.json();
+
+                // Hide loader
+                loader.classList.remove('active');
+
+                // Extract map URL from generated_maps array
+                let mapUrl = '';
+                if (data.generated_maps && data.generated_maps.length > 0) {
+                    mapUrl = '/' + data.generated_maps[0]; // e.g., /maps/filename.html
+                }
+
+                // Set map button link
+                if (mapUrl) {
+                    mapButton.href = mapUrl;
+                    mapButton.style.display = 'inline-block';
+                } else {
+                    mapButton.style.display = 'none';
+                }
+
+                // Display evacuation plan from notes
+                evacuationPlan.textContent = data.notes || 'No evacuation plan generated.';
+
+                // Show result
+                result.classList.add('active');
+                result.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                loader.classList.remove('active');
+                alert('Error: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>
