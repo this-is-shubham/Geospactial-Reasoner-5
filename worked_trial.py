@@ -446,6 +446,10 @@ def create_enhanced_interactive_map(center_lat: float, center_lon: float, locati
 # MAIN APPLICATION
 # ----------------------------
 app = FastAPI(title="Comprehensive Emergency Management System", version="7.0.0")
+@app.get("/", response_class=HTMLResponse)
+async def read_index():
+    with open("index.html", "r") as f:
+        return f.read()
 
 # Mount static files for maps
 app.mount("/maps", StaticFiles(directory="maps"), name="maps")
@@ -603,3 +607,4 @@ def view_latest_map():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
+
