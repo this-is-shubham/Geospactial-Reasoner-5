@@ -11,7 +11,7 @@ try:
     print(f"✅ GEE initialized with project {PROJECT}")
 except Exception as e:
     print(f"❌ GEE init failed: {e}")
-    raise
+    pass
 
 def normalize_bbox(bbox):
     """Convert any bbox format to standard [min_lat, min_lon, max_lat, max_lon] format."""
@@ -284,3 +284,4 @@ def get_disaster_features(bbox: list, hazard_types: list = None) -> dict:
         result['osm_features'] = {}
     
     return result
+
